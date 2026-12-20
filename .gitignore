@@ -14,3 +14,4 @@ chroma_db/
 data/*.pdf
 explore_*.py
 .vscode/
+manifest.json
