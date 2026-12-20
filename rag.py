@@ -26,8 +26,30 @@ Question: {question}"""
 
 chain = prompt | model | StrOutputParser()
 
-def ask(question):
-    results = db.similarity_search_with_score(question, k=4)
+rewrite_prompt = ChatPromptTemplate.from_template(
+    """Given the chat history and a follow-up question, rewrite the follow-up
+as a standalone question that makes sense without the history.
+If it is already standalone, return it unchanged. Return only the question.
+
+Chat history:
+{history}
+
+Follow-up question: {question}"""
+)
+rewrite_chain = rewrite_prompt | model | StrOutputParser()
+
+
+def format_history(history):
+    return "\n".join(f"User: {q}\nAssistant: {a[:300]}" for q, a in history[-3:])
+
+def ask(question, history=None):
+    standalone = question
+    if history:
+        standalone = rewrite_chain.invoke(
+            {"history": format_history(history), "question": question}
+        ).strip()
+
+    results = db.similarity_search_with_score(standalone, k=4)
     best_distance = results[0][1]
     hits = [doc for doc, score in results if score <= MAX_DISTANCE]
 
