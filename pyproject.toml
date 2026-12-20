@@ -1,0 +1,30 @@
+[project]
+name = "rag-pdf-chatbot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = """
+KabirParvez
+
+git config --global user.email""", email = "musaparvez124@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "chromadb>=1.5.9",
+    "langchain>=1.7.0",
+    "langchain-chroma>=1.2.0",
+    "langchain-community>=0.4.2",
+    "langchain-google-genai>=4.6.0",
+    "langchain-groq>=1.2.1",
+    "langchain-text-splitters>=1.2.0",
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+rag-pdf-chatbot = "rag_pdf_chatbot:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
