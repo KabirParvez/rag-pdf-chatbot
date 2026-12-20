@@ -20,6 +20,7 @@ dependencies = [
     "langchain-text-splitters>=1.2.0",
     "pypdf>=7.4.2",
     "python-dotenv>=1.2.4",
+    "rank-bm25>=0.2.2",
 ]
 
 [project.scripts]
@@ -28,3 +29,6 @@ rag-pdf-chatbot = "rag_pdf_chatbot:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[tool.uv]
+package = false
