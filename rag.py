@@ -16,8 +16,7 @@ REFUSAL = "I don't know based on these documents."
 
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 db = Chroma(persist_directory="chroma_db", embedding_function=embeddings)
-model = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
-
+model = ChatGroq(model="openai/gpt-oss-120b", temperature=0, max_retries=6)
 prompt = ChatPromptTemplate.from_template(
     """Answer the question using ONLY the context below.
 If the context doesn't contain the answer, say "I don't know based on these documents."

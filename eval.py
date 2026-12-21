@@ -1,4 +1,5 @@
 from rag import ask
+import time
 
 TESTS = [
     # RAG paper: should answer
@@ -46,5 +47,6 @@ for t in TESTS:
     print("PASS" if ok else "FAIL", "|", t["q"], "| distance", round(r["best_distance"], 3))
     if not ok:
         print("   answer was:", r["answer"][:300])
+    time.sleep(10)
 
 print(f"\n{passed}/{len(TESTS)} passed")
