@@ -100,21 +100,22 @@ def rrf(result_lists, k=60):
 def format_history(history):
     return "\n".join(f"User: {q}\nAssistant: {a[:300]}" for q, a in history[-3:])
 
-def ask(question, history=None):
+def ask(question, history=None, store=None):
+    store = store or db
     standalone = question
     if history:
         standalone = rewrite_chain.invoke(
             {"history": format_history(history), "question": question}
         ).strip()
 
-    vec_results = db.similarity_search_with_score(standalone, k=10)
+    vec_results = store.similarity_search_with_score(standalone, k=10)
     best_distance = vec_results[0][1]
     vec_hits = [doc for doc, score in vec_results if score <= MAX_DISTANCE]
 
     if not vec_hits:
         return {"answer": REFUSAL, "sources": [], "best_distance": best_distance, "standalone": standalone}
 
-    if USE_HYBRID:
+    if USE_HYBRID and store is db:
         hits = rrf([vec_hits, bm25_search(standalone, k=10)])[:4]
     else:
         hits = vec_hits[:4]
