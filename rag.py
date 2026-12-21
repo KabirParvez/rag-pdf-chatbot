@@ -41,7 +41,7 @@ Follow-up question: {question}"""
 )
 rewrite_chain = rewrite_prompt | model | StrOutputParser()
 
-USE_HYBRID = True
+USE_HYBRID = False
 
 _data = db.get()
 all_chunks = [Document(page_content=t, metadata=m) for t, m in zip(_data["documents"], _data["metadatas"])]
