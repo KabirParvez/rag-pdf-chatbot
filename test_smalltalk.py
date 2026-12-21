@@ -51,6 +51,8 @@ def fake(message, pending):
         return {"is_about_user": True, "name": "Sam"}
     if message == "I want to know about RAG":
         return {"is_about_user": False}
+    if message == "kabir" and pending:
+        return {"is_about_user": True, "name": "kabir"}
     return {"is_about_user": True}
 
 
@@ -73,8 +75,15 @@ assert talk("yes my name", r) == "Got it: your name is Sam."
 assert "not sure what you mean" in talk("I am blue banana", {})
 assert talk("I want to know about RAG", {}) is None
 
+s = {}
+assert talk("what's my name?", s) == "I don't know yet. What's your name?"
+assert talk("kabir", s) == "Got it: your name is Kabir."
+
 calls.clear()
 assert talk("what is attention?", {}) is None and calls == []
 assert talk("What retriever does the RAG paper use?", {}) is None and calls == []
+
+assert "Ask me anything" in reply("cool", {})
+assert "Ask me anything" in reply("Okay cool", {})
 
 print("all small-talk tests passed")

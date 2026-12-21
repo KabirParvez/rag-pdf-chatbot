@@ -32,7 +32,9 @@ ASK_CITY = {"where do i live", "where am i from", "what's my city", "whats my ci
 ASK_JOB = {"what's my job", "whats my job", "what is my job", "what do i do for a living", "what do i do for work"}
 ASK_ALL = {"what do you know about me", "what do you remember about me", "tell me about me", "what have i told you"}
 FORGET_ALL = {"forget everything", "forget me", "forget all", "clear my info", "delete my data", "forget everything about me"}
-
+ACKS = {"cool", "ok", "okay", "k", "nice", "great", "awesome", "got it", "i see", "alright",
+        "fine", "good", "perfect", "wow", "interesting", "makes sense", "sure", "oh", "hmm",
+        "thats cool", "that's cool", "oh ok", "oh okay", "ok cool", "okay cool"}
 
 def summary(profile):
     parts = []
@@ -202,7 +204,8 @@ def handle(message, profile, docs,  extract=None):
     if text in MY_NAME:
         if name:
             return f"Your name is {name}."
-        return "I don't know yet. Tell me with \"my name is ...\"."
+        profile["pending"] = {"message": message, "question": "What's your name?"}
+        return "I don't know yet. What's your name?"
 
     if is_greeting(words, name):
         reply = f"Hi{who}! I answer questions about {doc_list} and cite the page for every answer."
@@ -215,6 +218,8 @@ def handle(message, profile, docs,  extract=None):
         return f"Doing well, thanks for asking{who}! What would you like to know about the documents?"
     if text in THANKS:
         return f"You're welcome{who}! Ask me anything else about {doc_list}."
+    if text in ACKS:
+        return f"Glad that helps{who}! Ask me anything else about {doc_list}."
     if text in BYES:
         return f"Goodbye{who}! Come back any time."
     if text in ABOUT_BOT:
