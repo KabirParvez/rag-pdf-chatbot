@@ -5,6 +5,7 @@ from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 import re
+import json
 
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
@@ -26,6 +27,33 @@ Context:
 
 Question: {question}"""
 )
+
+EXTRACT_PROMPT = """You extract personal facts a user states about themselves in a chat message.
+Return ONLY a JSON object with these keys:
+- "is_about_user": true if the message states something about the user themselves, false if it is a question about documents or anything else
+- "name": string or null (only if the user clearly states their own name)
+- "age": integer or null
+- "city": string or null (where they live or are from)
+- "job": string or null
+- "nationality": string or null
+- "notes": list of short strings for other facts about the user such as hobbies, goals or preferences, or []
+- "clarify": string or null. If the message is about the user but you cannot tell what is being said, for example one word that could be a name, a mood or a nationality, write ONE short friendly question asking what they mean. Otherwise null.
+Rules: never guess; extract only what is explicitly stated; "I am Indian" is a nationality, not a name; a mood such as "I'm tired" is not a name; if unsure, leave the field null and use clarify.
+{context}
+Message: {message}"""
+
+
+def extract_facts(message, pending=None):
+    context = ""
+    if pending:
+        context = (f'Earlier the user said: "{pending["message"]}" and you asked: '
+                   f'"{pending["question"]}". The message below is their reply.\n')
+    try:
+        raw = model.invoke(EXTRACT_PROMPT.format(context=context, message=message)).content
+        raw = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        return json.loads(raw)
+    except Exception:
+        return None
 
 chain = prompt | model | StrOutputParser()
 
